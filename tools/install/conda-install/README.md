@@ -11,13 +11,13 @@
 Extract the package and keep `install_assets/` next to the installer. Run from the extracted package directory.
 
 ```bash
-bash ./02_install_dina_imas.sh --check
-bash ./02_install_dina_imas.sh --jobs 4
+bash ./install_dina_imas.sh --check
+bash ./install_dina_imas.sh --jobs 4
 ```
 
 The preflight checks host commands and package files. The installer builds DINA-IMAS and runs an installation self-test. The default Conda environment is `dina-imas-env-new`, the source checkout is `$HOME/DINA-IMAS`, and the build logs are in `$HOME/dina-imas-build/logs/`.
 
-For a side-by-side installation, specify a new environment name and separate source and build directories with `--env-name`, `--dina-root`, and `--build-root`. Run `bash ./02_install_dina_imas.sh --help` for all options.
+For a side-by-side installation, specify a new environment name and separate source and build directories with `--env-name`, `--dina-root`, and `--build-root`. Run `bash ./install_dina_imas.sh --help` for all options.
 
 ## Activate and verify
 
