@@ -119,6 +119,7 @@ real*8 :: grid_rho, grid_alpha
 !call file2buffer(ConfigFile, io_unit, buffer)
 !call xml2eg_parse_memory(buffer, doc)
 call xml2eg_parse_memory(codeparam%parameters_value, doc)
+call read_machine_startup_imas(doc)
 
          
         call xml2eg_get(doc, 'kpr', kpr_c)
@@ -569,3 +570,71 @@ call xml2eg_free_doc(doc)
       
       
       
+
+subroutine read_machine_startup_imas(doc)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    use xml2eg_mdl, only: xml2eg_get, xml2eg_findelement, type_xml2eg_document, type_xml2eg_element
+    implicit none
+    include 'machine_startup.inc'
+
+    type(type_xml2eg_document), intent(inout) :: doc
+    type(type_xml2eg_element) :: section
+
+    call xml2eg_findelement(doc, 'machine_startup', section)
+    startup_from_xml = .not. section%error
+    if (.not. startup_from_xml) return
+
+    startup_r0 = 100.d0 * startup_real('r0_m')
+    startup_z0 = 100.d0 * startup_real('z0_m')
+    startup_a = 100.d0 * startup_real('a_m')
+    startup_elongation = startup_real('elongation')
+    startup_ip = 0.001d0 * startup_real('ip_seed_a')
+    if (startup_r0 <= 0.d0) call invalid_startup('r0_m')
+    if (startup_a <= 0.d0) call invalid_startup('a_m')
+    if (startup_elongation <= 0.d0) call invalid_startup('elongation')
+    if (startup_ip <= 0.d0) call invalid_startup('ip_seed_a')
+    startup_i_d3d = startup_flag('i_d3d')
+    startup_i_iter = startup_flag('i_iter')
+    startup_i_smal = startup_flag('i_smal')
+
+contains
+    function startup_text(name) result(value)
+        character(len=*), intent(in) :: name
+        character(len=64) :: value
+        logical :: missing
+
+        value = ''
+        call xml2eg_get(doc, 'machine_startup/' // name, value, missing)
+        if (missing .or. len_trim(value) == 0) call invalid_startup(name)
+        if (scan(value, ',;/*') /= 0) call invalid_startup(name)
+    end function
+
+    real*8 function startup_real(name)
+        character(len=*), intent(in) :: name
+        character(len=64) :: value
+        integer :: status
+
+        value = startup_text(name)
+        read (value, *, iostat=status) startup_real
+        if (status /= 0) call invalid_startup(name)
+        if (.not. ieee_is_finite(startup_real)) call invalid_startup(name)
+    end function
+
+    integer function startup_flag(name)
+        character(len=*), intent(in) :: name
+        character(len=64) :: value
+        integer :: status
+
+        value = startup_text(name)
+        read (value, *, iostat=status) startup_flag
+        if (status /= 0) call invalid_startup(name)
+        if (startup_flag < 0 .or. startup_flag > 1) call invalid_startup(name)
+    end function
+
+    subroutine invalid_startup(name)
+        character(len=*), intent(in) :: name
+
+        write (*, '(a)') 'Invalid or missing codeparam_dina.xml parameter: machine_startup/' // name
+        stop 1
+    end subroutine
+end subroutine

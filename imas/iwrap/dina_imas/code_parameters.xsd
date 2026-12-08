@@ -37,12 +37,28 @@
 		 <xs:element ref="cIp_end" minOccurs="0"/>
 		 <xs:element ref="Ics1_eob" minOccurs="0"/>
 		 <xs:element ref="rms_noise" minOccurs="0"/>
+         <xs:element ref="machine_startup" minOccurs="0"/>
 		 <xs:element ref="gaps" minOccurs="0"/>
 		 <xs:element ref="circuit" minOccurs="0"/>
        </xs:all>
      </xs:complexType>
    </xs:element>
  
+   <xs:element name="machine_startup">
+     <xs:complexType>
+       <xs:all>
+         <xs:element name="r0_m" type="xs:double"/>
+         <xs:element name="z0_m" type="xs:double"/>
+         <xs:element name="a_m" type="xs:double"/>
+         <xs:element name="elongation" type="xs:double"/>
+         <xs:element name="ip_seed_a" type="xs:double"/>
+         <xs:element name="i_d3d" type="integer_flag"/>
+         <xs:element name="i_iter" type="integer_flag"/>
+         <xs:element name="i_smal" type="integer_flag"/>
+       </xs:all>
+     </xs:complexType>
+   </xs:element>
+
    <xs:complexType name="gaps_description">
 	   <xs:all>
 		 <xs:element ref="ngaps" minOccurs="0"/>

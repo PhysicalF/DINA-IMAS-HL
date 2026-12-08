@@ -2552,8 +2552,8 @@ c	if(dabs(delzmag).ge.3.)then
 	t_dop=5.d0
 
 !	read (49,*)
-	r0=588.d0
-	z0=0.d0
+	call machine_startup_config(
+     *  r0,z0,eu,eksk,tpl,i_d3d,i_iter,i_smal)
 	zref=0.d0
 
 	
@@ -2596,21 +2596,13 @@ c	if(dabs(delzmag).ge.3.)then
 	te_h=0.5d0
 
 !	read (49,*)
-	i_d3d=0
-	i_iter=1
-	i_smal=0
-	
-!	read (49,*)
 	ngra=50
 	i_ramp=0
 	i_v=1
 	i_con=0
 	
 !	read (49,*)
-	tpl=1.d0
 	bt0=53.0d0
-	eu=160.d0
-	eksk=1.d0
 	
 !	read (49,*)
 	e_sep=5.d-3
@@ -3757,4 +3749,36 @@ c------------------------
 
       return
       end
-      
+
+!     Startup values are stored in DINA's internal units (cm and kA).
+      subroutine machine_startup_config(
+     *  r0_init,z0_init,a_init,elongation_init,tpl_init,
+     *  i_d3d_init,i_iter_init,i_smal_init)
+      include 'double.inc'
+      include 'machine_startup.inc'
+
+      if (startup_from_xml) then
+        r0_init=startup_r0
+        z0_init=startup_z0
+        a_init=startup_a
+        elongation_init=startup_elongation
+        tpl_init=startup_ip
+        i_d3d_init=startup_i_d3d
+        i_iter_init=startup_i_iter
+        i_smal_init=startup_i_smal
+      else
+        r0_init=588.d0
+        z0_init=0.d0
+        a_init=160.d0
+        elongation_init=1.d0
+        tpl_init=1.d0
+        i_d3d_init=0
+        i_iter_init=1
+        i_smal_init=0
+      end if
+      end
+
+      block data machine_startup_defaults
+      include 'machine_startup.inc'
+      data startup_from_xml /.false./
+      end

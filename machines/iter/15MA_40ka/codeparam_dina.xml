@@ -1,5 +1,15 @@
 <?xml version="1.0" ?>
 <parameters>
+   <machine_startup>
+     <r0_m>5.88</r0_m>
+     <z0_m>0.0</z0_m>
+     <a_m>1.60</a_m>
+     <elongation>1.0</elongation>
+     <ip_seed_a>1000</ip_seed_a>
+     <i_d3d>0</i_d3d>
+     <i_iter>1</i_iter>
+     <i_smal>0</i_smal>
+   </machine_startup>
    <kpr>1</kpr>
    <tt_kavin>3.5</tt_kavin>
    <tau>2.0e-3</tau>
